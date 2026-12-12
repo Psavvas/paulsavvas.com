@@ -1,0 +1,173 @@
+---
+import { getProjectDestination, type ProjectRecord } from '../lib/projects';
+import Icon from './Icon.astro';
+
+interface Props {
+  projects: ProjectRecord[];
+}
+const { projects } = Astro.props;
+
+// The artwork illustrates a discipline. Individual builds still use their
+// own photos and embeds from Markdown on the project page.
+function cover(project: ProjectRecord) {
+  const topics = [...project.tags, project.title].join(' ');
+  if (/aviation|aircraft|aerospace/i.test(topics)) return 'blueprint';
+  if (
+    /arduino|hardware|electronics|iot|circuit|robot|microcomputer/i.test(topics)
+  )
+    return 'hardware';
+  if (/3d|cad|printing|fabrication|mechanical/i.test(topics)) return 'cad';
+  return 'software';
+}
+
+// Provide useful destinations even when the database is unavailable.
+const profiles = [
+  {
+    title: 'Code on GitHub',
+    image: 'software',
+    url: 'https://github.com/psavvas',
+    summary: 'Browse my open-source projects, web apps, and utilities.',
+  },
+  {
+    title: 'Designs on Thingiverse',
+    image: 'cad',
+    url: 'https://www.thingiverse.com/psavvas',
+    summary: 'Explore my CAD models and download files for 3D printing.',
+  },
+];
+const cards = projects.length
+  ? projects.map((project) => ({
+      title: project.title,
+      summary: project.summary,
+      image: cover(project),
+      destination: getProjectDestination(project),
+      year: project.year,
+    }))
+  : profiles.map((profile) => ({
+      ...profile,
+      destination: { url: profile.url, external: true },
+      year: undefined,
+    }));
+---
+
+<div class="gallery">
+  {
+    cards.map(({ title, summary, image, destination, year }) => (
+      <article>
+        <div class="art">
+          <img
+            src={`/images/${image}.webp`}
+            alt=""
+            loading="lazy"
+            class={image}
+          />
+          {year && <span class="micro">{year}</span>}
+        </div>
+        <h3>
+          {destination ? (
+            <a
+              href={destination.url}
+              target={destination.external ? '_blank' : undefined}
+              rel={destination.external ? 'noopener noreferrer' : undefined}
+            >
+              {title}
+              <Icon name={destination.external ? 'outward' : 'right'} />
+            </a>
+          ) : (
+            title
+          )}
+        </h3>
+        <p>{summary}</p>
+      </article>
+    ))
+  }
+</div>
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 2.75rem clamp(1.25rem, 2vw, 2rem);
+  }
+  article {
+    position: relative;
+    overflow-wrap: anywhere;
+  }
+  article:only-child {
+    max-width: 36rem;
+  }
+  .art {
+    height: clamp(12rem, 18vw, 18rem);
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(var(--edge) 0.65px, transparent 0.8px) 0 0/15px 15px,
+      var(--wash);
+    border-radius: 1.2rem;
+    overflow: hidden;
+  }
+  .art img {
+    width: 70%;
+    height: 65%;
+    object-fit: contain;
+    filter: drop-shadow(0 15px 12px rgb(28 54 80 / 0.12));
+    transition: transform 0.5s cubic-bezier(0.2, 0.85, 0.25, 1);
+  }
+  .art .blueprint {
+    width: 84%;
+  }
+  .micro {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    color: var(--muted);
+    font-size: 0.69rem;
+  }
+  h3 {
+    margin-top: 1.35rem;
+    font-weight: 760;
+    font-size: clamp(1.28rem, 1.8vw, 1.75rem);
+    line-height: 1.24;
+    letter-spacing: -0.043em;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+  }
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  article:has(a:is(:hover, :focus-visible)) img {
+    transform: translateY(-4px) rotate(-4deg) scale(1.085);
+  }
+  h3 :global(svg) {
+    flex: none;
+    transition: color 0.2s;
+  }
+  a:hover :global(svg) {
+    color: var(--accent);
+  }
+  p {
+    margin-top: 0.65rem;
+    max-width: 55ch;
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 0.97rem;
+  }
+  @media (min-width: 761px) {
+    .gallery:has(> :nth-child(3):last-child) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .gallery {
+      grid-template-columns: 1fr;
+    }
+    .art {
+      height: clamp(12.5rem, 52vw, 16rem);
+    }
+  }
+</style>

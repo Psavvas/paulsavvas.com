@@ -32,3 +32,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# Source artwork (optimized copies live in public/images)
+/generated_images/

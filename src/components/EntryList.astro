@@ -1,0 +1,207 @@
+---
+import Icon from './Icon.astro';
+import SearchBar from './SearchBar.astro';
+import type { BlogPost } from '../lib/blog';
+import {
+  formatProjectYear,
+  getProjectDestination,
+  type ProjectRecord,
+} from '../lib/projects';
+
+interface Props {
+  entries: ProjectRecord[] | BlogPost[];
+  type: 'projects' | 'posts';
+  searchable?: boolean;
+}
+const { entries, type, searchable = true } = Astro.props;
+---
+
+{
+  searchable && (
+    <div class="filter">
+      <SearchBar
+        targetId="entries"
+        emptyId="empty"
+        countId="count"
+        label={`Search ${type}`}
+        placeholder={
+          type === 'projects'
+            ? 'Search by project, tag, or year'
+            : 'Search by title, summary, or tag'
+        }
+      />
+      <span class="micro" id="count" aria-live="polite" />
+    </div>
+  )
+}
+
+<div id="entries" class="entries">
+  {
+    entries.map((entry) => {
+      const post = 'date' in entry;
+      const destination = post
+        ? { url: `/blog/${entry.slug}`, external: false }
+        : getProjectDestination(entry);
+      const meta = post ? entry.date : formatProjectYear(entry.year);
+      const keywords = [
+        entry.title,
+        entry.summary,
+        ...entry.tags,
+        meta,
+        !post && entry.aiBuilt ? 'built with ai vibe coded' : '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      return (
+        <article data-search={keywords}>
+          <span class="micro">{meta}</span>
+          <div>
+            <h3>
+              {destination ? (
+                <a
+                  href={destination.url}
+                  target={destination.external ? '_blank' : undefined}
+                  rel={destination.external ? 'noopener noreferrer' : undefined}
+                >
+                  {entry.title}
+                </a>
+              ) : (
+                entry.title
+              )}
+            </h3>
+            <p>{entry.summary}</p>
+            {entry.tags.length > 0 && (
+              <div class="tags">
+                {entry.tags.map((tag) => (
+                  <span>{tag}</span>
+                ))}
+              </div>
+            )}
+          </div>
+          {destination && (
+            <span class="circle">
+              <Icon
+                name={destination.external ? 'outward' : 'right'}
+                size={18}
+              />
+            </span>
+          )}
+        </article>
+      );
+    })
+  }
+</div>
+{
+  searchable && (
+    <p id="empty" class="hidden">
+      No {type} found. Try another search.
+    </p>
+  )
+}
+<style>
+  .filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block: 1.75rem;
+  }
+  .filter :global(.relative) {
+    width: min(100%, 30rem);
+  }
+  .filter :global(input) {
+    border-radius: 50px;
+    border-color: var(--line);
+    color: var(--ink);
+    background: var(--wash);
+    font-size: 0.94rem;
+    padding-block: 0.8rem;
+  }
+  .filter :global(input)::placeholder {
+    color: var(--muted);
+  }
+  .filter :global(input:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .filter :global(svg) {
+    color: var(--muted);
+    width: 18px;
+    height: 18px;
+  }
+  .entries {
+    border-top: 1px solid var(--line);
+  }
+  article {
+    position: relative;
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(9.5rem, 17%) 1fr auto;
+    gap: 1.5rem;
+    padding-block: clamp(1.75rem, 3vw, 3rem);
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .micro {
+    color: var(--muted);
+    white-space: nowrap;
+    font-size: 0.73rem;
+    letter-spacing: 0.04em;
+  }
+  article .micro {
+    padding-top: 0.48rem;
+  }
+  h3 {
+    font-size: clamp(1.28rem, 1.9vw, 1.78rem);
+    font-weight: 760;
+    letter-spacing: -0.045em;
+    line-height: 1.22;
+  }
+  p {
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 74ch;
+    margin-top: 0.65rem;
+  }
+  .tags {
+    margin-top: 1rem;
+  }
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  article:has(a:is(:focus-visible, :hover)) .circle {
+    background: var(--ink);
+    color: var(--paper);
+    transform: translateX(3px);
+  }
+  .circle {
+    align-self: center;
+  }
+  #empty {
+    margin-top: 2rem;
+  }
+  @media (max-width: 760px) {
+    .filter {
+      flex-wrap: wrap;
+    }
+    article {
+      display: block;
+    }
+    article .micro {
+      margin-bottom: 0.65rem;
+    }
+    h3 {
+      padding-right: 2.75rem;
+    }
+    .circle {
+      position: absolute;
+      right: 0;
+      top: 1.8rem;
+    }
+    p {
+      font-size: 0.94rem;
+    }
+  }
+</style>

@@ -43,25 +43,23 @@ const KEYS: Record<keyof AboutContent, string> = {
 export const ABOUT_DEFAULTS: AboutContent = {
   eyebrow: 'About',
   heading: 'Building practical tools, thoughtfully.',
-  introMd: `I'm Paul Savvas, a student at the SMCPS STEM Academy (Grade 10) who enjoys turning ideas into real, working things. I like projects where engineering and design meet: clear constraints, measurable results, and details that hold up outside a demo.
+  introMd: `I’m Paul Savvas, an 11th grader at the SMCPS STEM Academy in Maryland. I like figuring out how things work, especially airplanes. One of my favorite ways to explore a design is to model it in CAD, print a prototype, and see where it falls short.
 
-Most of my projects start with failure: circuits that don't work, code that breaks, prints that warp. I treat those setbacks as data: they show what needs fixing. Through CAD design, programming, and hardware builds, I've learned that progress comes from testing assumptions early and iterating until the solution works reliably.
+A circuit that won’t turn on, a bug in a program, or a print that warps gives me a place to start. I test one piece at a time and keep track of what changed so I can tell whether the next version works any better.
 
-Alongside my projects, I maintain straight A's at the STEM Academy and look for opportunities to help classmates work through technical problems. Leadership, for me, means making sure the people around you have what they need to improve, whether that's clearer documentation, a second perspective, or just accountability to keep moving forward.`,
+At school, I maintain straight A’s and help classmates work through technical problems. Sometimes that means writing clearer instructions. Other times it just takes a second set of eyes.`,
   valuesHeading: 'What I care about',
-  valuesMd: `- **Simplicity:** reduce complexity until the system is easy to understand.
-- **Durability:** build things that keep working when conditions change.
-- **Useful output:** ship tools that solve real problems and improve over time.
-- **Good communication:** document decisions and make the work easy to collaborate on.
-- **Learning from failure:** treat setbacks as feedback and use them to refine the approach.`,
+  valuesMd: `- **Simplicity.** Someone else should be able to understand how the parts fit together.
+- **Durability.** A design should still work when the conditions change.
+- **Usefulness.** I try to start with a problem someone actually has.
+- **Communication.** I document decisions so others can pick up where I left off.
+- **Learning from failure.** A failed test should tell me what to try next.`,
   workHeading: 'What I work on',
-  workMd: `- Software: small products, utilities, and experiments that are fast to iterate and easy to maintain.
-- Hardware: practical builds where constraints (power, sensors, materials) shape the solution.
-- 3D design: parts and prototypes that are tested, adjusted, and refined in real conditions.`,
+  workMd: `- **Software.** Small apps, utilities, and scripts that save time on everyday tasks.
+- **Hardware.** Electronics projects that get me working with sensors, power limits, and physical materials.
+- **3D design.** CAD models and printed prototypes, from aircraft cabin layouts to experiments in shock absorption.`,
   nowHeading: 'Now',
-  nowMd: `Right now, I'm focused on building a platform that redefines how independent learners connect, collaborate, and teach one another. I can't share too many details yet, but the goal is to make peer learning more accessible and effective. I'll share more as the project is finalized, and I hope to announce it publicly by August 2026.
-
-If you want to see what I'm working on, the best place to start is my GitHub or Thingiverse.`,
+  nowMd: `I’m working on a platform where independent learners can connect, collaborate, and teach one another. You can follow my other builds on GitHub and Thingiverse.`,
   linksMd: `[Visit GitHub](https://github.com/psavvas)
 [Visit Thingiverse](https://www.thingiverse.com/psavvas/)`,
 };

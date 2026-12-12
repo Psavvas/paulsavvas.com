@@ -1,0 +1,111 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import AiDisclosure from '../components/AiDisclosure.astro';
+import type { BlogPost } from '../lib/blog';
+import type { ProjectRecord } from '../lib/projects';
+
+interface Props {
+  entry: BlogPost | ProjectRecord;
+  related?: { title: string; url: string; external?: boolean };
+}
+const { entry, related } = Astro.props;
+const isPost = 'date' in entry;
+const date = isPost ? entry.date : entry.year;
+---
+
+<BaseLayout title={entry.title} description={entry.summary}>
+  <article>
+    <header class="page-head sky">
+      <div class="wrap reading">
+        <a class="text-link" href={isPost ? '/blog' : '/projects'}>
+          <Icon name="left" size={17} /> Back to {isPost ? 'blog' : 'projects'}
+        </a>
+        {date && <p class="eyebrow">{date}</p>}
+        <h1 class="headline">{entry.title}</h1>
+        <p class="lede">{entry.summary}</p>
+        {
+          entry.tags.length > 0 && (
+            <div class="tags">
+              {entry.tags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+          )
+        }
+        {
+          !isPost && entry.aiBuilt && (
+            <div class="mt-5">
+              <AiDisclosure />
+            </div>
+          )
+        }
+        {!isPost && entry.topLinksHtml && <div set:html={entry.topLinksHtml} />}
+      </div>
+    </header>
+    <div class="wrap reading body-copy">
+      {
+        related && (
+          <aside>
+            <p class="micro">{isPost ? 'Featured project' : 'Featured post'}</p>
+            <a
+              class="text-link"
+              href={related.url}
+              target={related.external ? '_blank' : undefined}
+              rel={related.external ? 'noopener noreferrer' : undefined}
+            >
+              {related.title}{' '}
+              <Icon name={related.external ? 'outward' : 'right'} size={18} />
+            </a>
+          </aside>
+        )
+      }
+      <div
+        class="prose prose-neutral dark:prose-invert"
+        set:html={entry.bodyHtml ?? ''}
+      />
+    </div>
+  </article>
+</BaseLayout>
+<style>
+  .reading {
+    max-width: 50rem;
+  }
+  header .text-link {
+    margin-bottom: clamp(2rem, 4vw, 4rem);
+  }
+  .headline {
+    font-size: clamp(2.35rem, 4.5vw, 4.75rem);
+    max-width: none;
+  }
+  .lede {
+    max-width: 62ch;
+  }
+  .tags {
+    margin-top: 1.4rem;
+  }
+  .tags span {
+    background: var(--glass);
+    color: var(--ink);
+  }
+  .body-copy {
+    padding-bottom: clamp(4rem, 9vw, 9rem);
+    overflow-wrap: anywhere;
+  }
+  aside {
+    background: var(--wash);
+    padding: 1rem 1.5rem;
+    border-left: 3px solid var(--accent);
+    margin-bottom: 3rem;
+  }
+  aside p {
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  aside a {
+    font-size: 1.1rem;
+  }
+  aside :global(svg) {
+    flex: none;
+  }
+</style>

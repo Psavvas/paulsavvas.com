@@ -1,0 +1,559 @@
+---
+import Icon from './Icon.astro';
+
+const views = [
+  { id: 'flight', icon: 'plane', label: 'Flight' },
+  { id: 'cad', icon: 'cube', label: 'CAD' },
+  { id: 'code', icon: 'code', label: 'Code' },
+] as const;
+---
+
+<section class="flight-deck sky" data-view="flight" aria-label="Introduction">
+  <div class="grid-paper"></div>
+  <div class="wrap deck">
+    <div class="intro">
+      <p class="eyebrow">Student engineer</p>
+      <h1>Paul Savvas<span>.</span></h1>
+      <p class="bio">
+        I’m a STEM Academy student with a love for aviation. I write code,
+        design in CAD, and build hardware.
+      </p>
+      <div class="actions">
+        <a class="button primary" href="/projects"
+          >View projects <Icon name="right" /></a
+        >
+        <a
+          class="button"
+          href="https://github.com/psavvas"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="github" /> GitHub <Icon name="outward" size={15} />
+        </a>
+      </div>
+    </div>
+
+    <div class="stage">
+      <svg class="trail" viewBox="0 0 900 560" fill="none" aria-hidden="true">
+        <path
+          d="M90 212C375 212 352 24 810 4"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-dasharray="8 8"></path>
+      </svg>
+      <figure class="aircraft">
+        <div class="model">
+          <img
+            class="photo"
+            src="/images/extra-330.webp"
+            alt="Orange and cream Extra 330SC aerobatic plane banking above the clouds"
+            width="1774"
+            height="887"
+            fetchpriority="high"
+            draggable="false"
+          />
+          <img
+            class="drawing"
+            src="/images/blueprint.webp"
+            alt="Wireframe drawing of the airplane"
+            width="1774"
+            height="887"
+            fetchpriority="low"
+            draggable="false"
+            aria-hidden="true"
+          />
+          <canvas
+            width="1600"
+            height="800"
+            role="img"
+            aria-label="Aircraft rendered with code characters"
+            aria-hidden="true"></canvas>
+        </div>
+        <div class="dimension" aria-hidden="true">Wingspan · 7.5 m</div>
+        <figcaption class="callout micro">
+          <svg viewBox="0 0 72 70" fill="none" aria-hidden="true">
+            <path
+              d="M0 69L40 1H72"
+              stroke="currentColor"
+              vector-effect="non-scaling-stroke"></path>
+            <circle
+              cx="0"
+              cy="69"
+              r="4"
+              stroke="white"
+              stroke-width="2"
+              fill="currentColor"></circle>
+          </svg>
+          <span aria-live="polite">Extra 330SC</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="instruments">
+      <a class="micro scroll-link" href="#work"
+        ><span class="circle"><Icon name="down" size={17} /></span>Scroll to
+        explore</a
+      >
+      <div class="view-switch" role="group" aria-label="Aircraft view" inert>
+        {
+          views.map(({ id, icon, label }) => (
+            <button
+              type="button"
+              data-view-button={id}
+              aria-pressed={id === 'flight'}
+            >
+              <Icon name={icon} size={18} />
+              {label}
+            </button>
+          ))
+        }
+      </div>
+      <div class="local micro">
+        <Icon name="pin" size={16} /> Maryland, USA <time></time>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const deck = document.querySelector<HTMLElement>('.flight-deck')!;
+  const time = deck.querySelector('time')!;
+  const clock = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    timeZoneName: 'short',
+  });
+  const tick = () => {
+    const now = new Date();
+    time.dateTime = now.toISOString();
+    time.textContent = clock.format(now);
+  };
+  tick();
+  setInterval(tick, 1000);
+
+  const aircraft = deck.querySelector<HTMLElement>('.aircraft')!;
+  const photo = deck.querySelector<HTMLImageElement>('.photo')!;
+  const canvas = deck.querySelector('canvas')!;
+  const label = deck.querySelector('.callout span')!;
+  const controls = deck.querySelector<HTMLElement>('.view-switch')!;
+  const buttons = controls.querySelectorAll<HTMLButtonElement>('button');
+  const motion = matchMedia(
+    '(prefers-reduced-motion: no-preference) and (pointer: fine)'
+  );
+
+  // Sample the livery once, then paint the aircraft with programming glyphs.
+  function renderCode() {
+    const ctx = canvas.getContext('2d')!;
+    const cols = canvas.clientWidth < 500 ? 100 : 144;
+    const cell = canvas.width / cols;
+    const rows = Math.round(canvas.height / (cell * 1.6));
+    const lineHeight = canvas.height / rows;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(photo, 0, 0, cols, rows);
+    const pixels = ctx.getImageData(0, 0, cols, rows).data;
+    ctx.clearRect(0, 0, cols, rows);
+    ctx.font = `bold ${lineHeight}px monospace`;
+    ctx.textBaseline = 'top';
+    const chars = '(){}></=;*+#01';
+    for (let i = 0; i < cols * rows; i++) {
+      const [r, g, b, a] = pixels.subarray(i * 4, i * 4 + 4);
+      if (a < 70) continue;
+      ctx.fillStyle = r > g * 1.8 ? '#da4000' : b > 125 ? '#5887ab' : '#08172a';
+      const char = chars[(i * 3 + r) % chars.length];
+      ctx.fillText(char, (i % cols) * cell, Math.floor(i / cols) * lineHeight);
+    }
+  }
+
+  let codeReady = false;
+  // The code view needs the full colour image loaded before it can sample it.
+  if (photo.complete && photo.naturalWidth) controls.inert = false;
+  else
+    photo.addEventListener('load', () => (controls.inert = false), {
+      once: true,
+    });
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const view = button.dataset.viewButton!;
+      if (view === 'code' && !codeReady) {
+        renderCode();
+        codeReady = true;
+      }
+      deck.dataset.view = view;
+      aircraft.style.transform = '';
+      buttons.forEach((item) =>
+        item.setAttribute('aria-pressed', String(item === button))
+      );
+      aircraft.querySelectorAll('.model > *').forEach((item, index) => {
+        item.setAttribute('aria-hidden', String(buttons[index] !== button));
+      });
+      label.textContent =
+        view === 'code'
+          ? 'extra330.ts'
+          : view === 'cad'
+            ? 'N330PS.dwg'
+            : 'Extra 330SC';
+    })
+  );
+
+  deck.addEventListener('pointermove', (event) => {
+    if (!motion.matches || deck.dataset.view !== 'flight') return;
+    const box = deck.getBoundingClientRect();
+    const x = event.clientX / box.width - 0.5;
+    const y = (event.clientY - box.top) / box.height - 0.5;
+    aircraft.style.transform = `translate(${16 * x}px,${22 * y}px) rotate(${4 * y}deg)`;
+  });
+  deck.addEventListener('pointerleave', () => (aircraft.style.transform = ''));
+</script>
+
+<style>
+  .flight-deck {
+    overflow: clip;
+  }
+  .deck {
+    display: grid;
+    grid-template-columns: 48% 52%;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    min-height: clamp(39rem, 100svh, 70rem);
+    padding-block: var(--nav) clamp(2rem, 5.6svh, 4.5rem);
+  }
+  .intro {
+    position: relative;
+    z-index: 1;
+    padding-block: 2rem;
+  }
+  h1 {
+    font-size: min(7.05vw, 6.93rem);
+    letter-spacing: -0.055em;
+    word-spacing: 0.059em;
+    font-weight: 800;
+    line-height: 1.05;
+    margin: 0.19em 0 0.22em -0.046em;
+    white-space: nowrap;
+  }
+  h1 span {
+    color: var(--accent);
+  }
+  .bio {
+    font-size: clamp(1.05rem, 1.48vw, 1.43rem);
+    max-width: min(95%, 22em);
+    line-height: 1.57;
+    letter-spacing: -0.018em;
+    color: color-mix(in srgb, var(--ink) 71%, var(--muted));
+    text-wrap: pretty;
+  }
+  .actions {
+    margin-top: clamp(1.7rem, 2.6vw, 2.8rem);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .actions .button {
+    white-space: nowrap;
+  }
+  .actions .button:last-child {
+    gap: 10px;
+  }
+  .stage {
+    position: relative;
+    margin-right: -7%;
+    pointer-events: none;
+  }
+  .trail {
+    position: absolute;
+    width: 107%;
+    left: 64%;
+    top: -18%;
+    color: #fff;
+    opacity: 0.8;
+  }
+  :global(.dark) .trail {
+    opacity: 0.4;
+  }
+  .aircraft {
+    position: relative;
+    transition: transform 0.75s cubic-bezier(0.17, 0.65, 0.35, 1);
+  }
+  .model {
+    position: relative;
+    aspect-ratio: 2/1;
+    transform: rotate(-5deg);
+    transition: transform 0.45s;
+  }
+  .model > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  [data-view='flight'] .photo,
+  [data-view='cad'] .drawing,
+  [data-view='code'] canvas {
+    opacity: 1;
+  }
+  .callout {
+    position: absolute;
+    left: 62%;
+    bottom: 104%;
+    gap: 0;
+    font-size: clamp(0.65rem, 0.83vw, 0.84rem);
+    line-height: 1;
+  }
+  .callout svg {
+    position: absolute;
+    top: 47%;
+    right: calc(100% + 10px);
+    width: min(6.7vw, 105px);
+    overflow: visible;
+  }
+  .callout span {
+    white-space: nowrap;
+  }
+  .dimension {
+    position: absolute;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    width: 90%;
+    gap: 12px;
+    bottom: -14%;
+    left: 5%;
+    font: 500 12px var(--mono);
+  }
+  .dimension::before,
+  .dimension::after {
+    content: '';
+    flex: 1;
+    height: 10px;
+    background: linear-gradient(currentColor, currentColor) center / 100% 1px
+      no-repeat;
+  }
+  .dimension::before {
+    border-left: 1px solid;
+  }
+  .dimension::after {
+    border-right: 1px solid;
+  }
+  .grid-paper {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+    background-image:
+      linear-gradient(var(--ink) 1px, transparent 1px),
+      linear-gradient(90deg, var(--ink) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(
+      ellipse 45% 55% at 75% 48%,
+      black 30%,
+      transparent 100%
+    );
+  }
+  [data-view='cad'] .grid-paper {
+    opacity: 0.1;
+  }
+  [data-view='cad'] .dimension {
+    opacity: 0.75;
+  }
+  .flight-deck:not([data-view='flight']) .trail {
+    opacity: 0;
+  }
+  @keyframes scan {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  [data-view='cad'] .drawing,
+  [data-view='code'] canvas {
+    animation: scan 0.5s cubic-bezier(0.2, 0.7, 0.25, 1);
+  }
+  .view-switch[inert] {
+    visibility: hidden;
+  }
+  .flight-deck:not([data-view='flight']) .model {
+    transform: none;
+  }
+  :global(.dark) canvas {
+    filter: invert(1) hue-rotate(180deg);
+  }
+  .instruments {
+    position: relative;
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+  .scroll-link {
+    width: fit-content;
+    gap: 13px;
+  }
+  .scroll-link:hover .circle {
+    color: var(--paper);
+    background: var(--ink);
+    transform: translateY(4px);
+  }
+  .local {
+    justify-self: end;
+    gap: 8px;
+  }
+  .local time:not(:empty) {
+    border-left: 1px solid var(--edge);
+    padding-left: 15px;
+    margin-left: 7px;
+  }
+  .view-switch {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--ink) 13%, transparent);
+    box-shadow:
+      0 5px 20px rgb(21 57 83 / 0.08),
+      inset 0 1px rgb(255 255 255 / 0.35);
+  }
+  .view-switch button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    height: 42px;
+    border-radius: 100px;
+    padding: 0 20px;
+    transition:
+      background 0.24s,
+      color 0.24s;
+  }
+  .view-switch button:hover {
+    background: var(--paper);
+  }
+  .view-switch button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  @media (max-width: 1050px) {
+    .view-switch button {
+      padding-inline: 14px;
+    }
+    .instruments .micro {
+      font-size: 0.65rem;
+    }
+    .local {
+      flex-wrap: wrap;
+      max-width: 140px;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .local time:not(:empty) {
+      border: 0;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 900px) {
+    .actions .button {
+      padding-inline: 15px;
+      font-size: 0.88rem;
+      gap: 9px;
+    }
+    .actions {
+      gap: 10px;
+    }
+    .callout {
+      bottom: 108%;
+    }
+  }
+  @media (max-width: 760px), (max-width: 1050px) and (max-aspect-ratio: 9/10) {
+    .deck {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr auto;
+      padding-block: calc(var(--nav) + clamp(1.25rem, 5svh, 4rem)) 2rem;
+      min-height: min(100svh, 65rem);
+      gap: 3.2rem;
+    }
+    .intro {
+      text-align: center;
+      padding: 0;
+    }
+    h1 {
+      font-size: min(15vw, 5.9rem);
+      margin: 0.26em 0;
+    }
+    .bio {
+      font-size: clamp(1rem, 3.6vw, 1.2rem);
+      margin: auto;
+      max-width: 25em;
+      text-wrap: pretty;
+    }
+    .actions,
+    .eyebrow {
+      justify-content: center;
+    }
+    .actions {
+      gap: 10px;
+      margin-top: 1.3rem;
+    }
+    .stage {
+      width: min(97%, 490px);
+      margin: 0 auto;
+    }
+    .callout {
+      font-size: 0.6rem;
+      bottom: 106%;
+      left: 64%;
+    }
+    .callout svg {
+      width: min(13vw, 76px);
+    }
+    .grid-paper {
+      mask-image: radial-gradient(
+        ellipse 65% 35% at 50% 68%,
+        black,
+        transparent
+      );
+    }
+    .view-switch button {
+      height: 40px;
+      padding-inline: 16px;
+    }
+  }
+  @media (max-width: 760px) {
+    .instruments {
+      display: flex;
+      justify-content: center;
+    }
+    .scroll-link,
+    .local {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) and (max-height: 740px) {
+    .deck {
+      padding-block: calc(var(--nav) + 1rem) 1.25rem;
+      gap: 2.6rem;
+    }
+    .stage {
+      width: min(96%, 450px);
+    }
+  }
+  @media (max-width: 380px) {
+    .view-switch button,
+    .actions .button {
+      font-size: 0.82rem;
+      padding-inline: 12px;
+    }
+    .deck {
+      gap: 2.65rem;
+    }
+  }
+</style>
