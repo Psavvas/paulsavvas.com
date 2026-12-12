@@ -87,11 +87,15 @@ button {
   font-weight: 650;
 }
 .brand {
+  display: grid;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
   justify-self: start;
   transition: transform 0.24s;
 }
 .brand:hover {
-  transform: translateX(4px);
+  transform: translate(3px, -3px);
 }
 #menu,
 .nav-actions,
@@ -348,7 +352,8 @@ html:not(.dark) #theme svg:last-child {
     --gutter: 6vw;
   }
   .brand svg {
-    width: 61px;
+    width: 37px;
+    height: auto;
   }
   .masthead nav {
     display: flex;

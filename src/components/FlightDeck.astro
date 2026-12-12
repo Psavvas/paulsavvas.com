@@ -34,19 +34,19 @@ const views = [
     </div>
 
     <div class="stage">
-      <svg class="trail" viewBox="0 0 900 560" fill="none" aria-hidden="true">
-        <path
-          d="M90 212C375 212 352 24 810 4"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-dasharray="8 8"></path>
-      </svg>
       <figure class="aircraft">
+        <svg class="trail" viewBox="0 0 900 220" fill="none" aria-hidden="true">
+          <path
+            d="M90 212C375 212 352 24 810 4"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-dasharray="8 8"></path>
+        </svg>
         <div class="model">
           <img
             class="photo"
-            src="/images/extra-330.webp"
-            alt="Orange and cream Extra 330SC aerobatic plane banking above the clouds"
+            src="/images/a350-900.webp"
+            alt="White Airbus A350-900 with navy engines and tail flying above the clouds"
             width="1774"
             height="887"
             fetchpriority="high"
@@ -55,7 +55,7 @@ const views = [
           <img
             class="drawing"
             src="/images/blueprint.webp"
-            alt="Wireframe drawing of the airplane"
+            alt="Wireframe drawing of the Airbus A350-900"
             width="1774"
             height="887"
             fetchpriority="low"
@@ -66,10 +66,10 @@ const views = [
             width="1600"
             height="800"
             role="img"
-            aria-label="Aircraft rendered with code characters"
+            aria-label="Airbus A350-900 rendered with code characters"
             aria-hidden="true"></canvas>
         </div>
-        <div class="dimension" aria-hidden="true">Wingspan · 7.5 m</div>
+        <div class="dimension" aria-hidden="true">Wingspan · 64.75 m</div>
         <figcaption class="callout micro">
           <svg viewBox="0 0 72 70" fill="none" aria-hidden="true">
             <path
@@ -80,11 +80,11 @@ const views = [
               cx="0"
               cy="69"
               r="4"
-              stroke="white"
+              stroke="var(--paper)"
               stroke-width="2"
               fill="currentColor"></circle>
           </svg>
-          <span aria-live="polite">Extra 330SC</span>
+          <span aria-live="polite">Airbus A350-900</span>
         </figcaption>
       </figure>
     </div>
@@ -159,9 +159,9 @@ const views = [
     ctx.textBaseline = 'top';
     const chars = '(){}></=;*+#01';
     for (let i = 0; i < cols * rows; i++) {
-      const [r, g, b, a] = pixels.subarray(i * 4, i * 4 + 4);
+      const [r, , b, a] = pixels.subarray(i * 4, i * 4 + 4);
       if (a < 70) continue;
-      ctx.fillStyle = r > g * 1.8 ? '#da4000' : b > 125 ? '#5887ab' : '#08172a';
+      ctx.fillStyle = b - r > 50 ? '#1263b0' : b > 125 ? '#5887ab' : '#08172a';
       const char = chars[(i * 3 + r) % chars.length];
       ctx.fillText(char, (i % cols) * cell, Math.floor(i / cols) * lineHeight);
     }
@@ -191,10 +191,10 @@ const views = [
       });
       label.textContent =
         view === 'code'
-          ? 'extra330.ts'
+          ? 'a350-900.ts'
           : view === 'cad'
-            ? 'N330PS.dwg'
-            : 'Extra 330SC';
+            ? 'A350-900.dwg'
+            : 'Airbus A350-900';
     })
   );
 
@@ -259,14 +259,15 @@ const views = [
   }
   .stage {
     position: relative;
+    container-type: inline-size;
     margin-right: -7%;
     pointer-events: none;
   }
   .trail {
     position: absolute;
     width: 107%;
-    left: 64%;
-    top: -18%;
+    left: 54%;
+    top: 3%;
     color: #fff;
     opacity: 0.8;
   }
@@ -280,7 +281,7 @@ const views = [
   .model {
     position: relative;
     aspect-ratio: 2/1;
-    transform: rotate(-5deg);
+    transform: rotate(5deg);
     transition: transform 0.45s;
   }
   .model > * {
@@ -298,7 +299,7 @@ const views = [
   }
   .callout {
     position: absolute;
-    left: 62%;
+    left: 47%;
     bottom: 104%;
     gap: 0;
     font-size: clamp(0.65rem, 0.83vw, 0.84rem);
@@ -308,7 +309,7 @@ const views = [
     position: absolute;
     top: 47%;
     right: calc(100% + 10px);
-    width: min(6.7vw, 105px);
+    width: 19.6cqw;
     overflow: visible;
   }
   .callout span {
@@ -469,9 +470,6 @@ const views = [
     .actions {
       gap: 10px;
     }
-    .callout {
-      bottom: 108%;
-    }
   }
   @media (max-width: 760px), (max-width: 1050px) and (max-aspect-ratio: 9/10) {
     .deck {
@@ -509,11 +507,6 @@ const views = [
     }
     .callout {
       font-size: 0.6rem;
-      bottom: 106%;
-      left: 64%;
-    }
-    .callout svg {
-      width: min(13vw, 76px);
     }
     .grid-paper {
       mask-image: radial-gradient(

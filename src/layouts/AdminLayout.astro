@@ -1,5 +1,6 @@
 ---
 import '../styles/globals.css';
+import Mark from '../components/Mark.astro';
 
 interface Props {
   title: string;
@@ -57,9 +58,10 @@ function isActive(path: string): boolean {
             <div class="flex items-center">
               <a
                 href="/admin"
-                class="inline-flex h-10 shrink-0 items-center text-lg font-semibold leading-none tracking-tight text-neutral-900 transition-colors md:h-8 dark:text-neutral-100"
+                aria-label="Paul Savvas admin home"
+                class="inline-flex h-10 shrink-0 items-center text-lg font-semibold leading-none tracking-tight text-neutral-900 transition-colors md:h-8 dark:text-neutral-100 [&_svg]:w-8"
               >
-                PS
+                <Mark />
                 <span class="ml-1.5 font-normal text-neutral-500 dark:text-neutral-400">
                   Admin
                 </span>
