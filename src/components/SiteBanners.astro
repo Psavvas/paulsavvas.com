@@ -13,9 +13,9 @@ const banners = await getBannersForPath(Astro.url.pathname);
           data-site-banner
           aria-label="Site announcement"
         >
-          <div class="mx-auto flex max-w-6xl items-start gap-x-4 px-4 py-3 sm:px-6">
+          <div class="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-3 sm:px-6">
             <div
-              class="banner-content min-w-0 flex-1 text-sm leading-6"
+              class="banner-content w-full text-center text-sm leading-6 text-balance"
               data-banner-content
               set:html={banner.bodyHtml}
             />
@@ -24,7 +24,7 @@ const banners = await getBannersForPath(Astro.url.pathname);
               data-banner-toggle
               aria-expanded="false"
               hidden
-              class="shrink-0 rounded-md border border-current/25 px-2.5 py-1 text-xs font-medium underline-offset-2 transition-opacity hover:opacity-70"
+              class="rounded-md border border-current/25 px-2.5 py-1 text-xs font-medium underline-offset-2 transition-opacity hover:opacity-70"
             >
               Learn more
             </button>
@@ -59,17 +59,12 @@ const banners = await getBannersForPath(Astro.url.pathname);
     margin-top: 0.5rem;
   }
 
-  .banner-content :global(ul),
-  .banner-content :global(ol) {
-    padding-left: 1.25rem;
-  }
-
   .banner-content :global(ul) {
-    list-style: disc;
+    list-style: disc inside;
   }
 
   .banner-content :global(ol) {
-    list-style: decimal;
+    list-style: decimal inside;
   }
 
   .banner-content :global(a) {
